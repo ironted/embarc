@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Native App Development | Hero</title>
+    <style>
+        :root {
+            --bg-color: #0b0d17;
+            --accent-red: #cc0033;
+            --text-white: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-white);
+            overflow-x: hidden;
+        }
+
+        /* The 3D background container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Sits behind the content */
+        }
+
+        /* Page Content Overlay */
+        .content-layer {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navigation Bar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        .nav-links span { margin-left: 20px; font-size: 0.9rem; cursor: pointer; opacity: 0.8; }
+
+        /* Hero Text Section */
+        .hero-main {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* Pushes text to the right side */
+        }
+
+        .text-block {
+            width: 50%;
+            text-align: left;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        h1 span { color: var(--accent-red); }
+
+        p {
+            font-size: 1.2rem;
+            opacity: 0.7;
+            margin-bottom: 30px;
+            max-width: 400px;
+        }
+
+        .btn {
+            background-color: var(--accent-red);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+
+        /* Gradient overlay for that "wave" look at the bottom */
+        .gradient-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(to top, rgba(204, 0, 51, 0.2), transparent);
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div class="gradient-footer"></div>
+
+    <div class="content-layer">
+        <nav>
+            <div class="logo">embarcadero</div>
+            <div class="nav-links">
+                <span>Products</span>
+                <span>Free Tools</span>
+                <span>Blogs</span>
+                <span>Get It</span>
+            </div>
+        </nav>
+
+        <main class="hero-main">
+            <div class="text-block">
+                <h1>Publish <span>Native Apps</span> For Any Device</h1>
+                <p>Build high-performance applications with one single codebase using modern C++ and Delphi.</p>
+                <button class="btn">Get Started</button>
+            </div>
+        </main>
+    </div>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+            }
+        }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // Geometry: Icosahedron for that faceted look
+        const geometry = new THREE.IcosahedronGeometry(2, 0);
+        const material = new THREE.MeshPhongMaterial({
+            color: 0xcc0033,
+            specular: 0xffffff,
+            shininess: 80,
+            flatShading: true,
+            transparent: true,
+            opacity: 0.8
+        });
+
+        const crystal = new THREE.Mesh(geometry, material);
+        
+        // Move the crystal to the left side
+        crystal.position.x = -3.5; 
+        scene.add(crystal);
+
+        // Lighting
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.8);
+        scene.add(ambientLight);
+
+        const pointLight = new THREE.PointLight(0xffffff, 60);
+        pointLight.position.set(2, 3, 5);
+        scene.add(pointLight);
+
+        camera.position.z = 5;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            crystal.rotation.y += 0.008;
+            crystal.rotation.z += 0.003;
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
